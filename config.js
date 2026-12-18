@@ -89,7 +89,7 @@ const CONFIG = {
     "package": "Hello {{name}}, please suggest a health checkup package for me.",
     "testQuery": "Hello {{name}}, do you do this test: "
   },
-  "siteUrl": "https://hsbiradar87.github.io/dakshalab/",
+  "siteUrl": "https://dakshalab.github.io/",
   "logo": "logo-drop.svg",
   "banner": {
     "show": true,
