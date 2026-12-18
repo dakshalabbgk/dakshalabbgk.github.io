@@ -1,7 +1,7 @@
 # Daksha Lab, Bagalkot: Website
 
-- Website: https://dakshalab.github.io/
-- Admin page: https://dakshalab.github.io/dakshalab-bagalkot-admin.html
+- Website: https://hsbiradar87.github.io/dakshalab/
+- Admin page: https://hsbiradar87.github.io/dakshalab/dakshalab-bagalkot-admin.html
 
 Free static website hosted on GitHub Pages:
 https://(your site address)
