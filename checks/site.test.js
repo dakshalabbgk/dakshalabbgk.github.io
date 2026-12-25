@@ -1,7 +1,7 @@
 /* Opens the site in a real browser, at the same path as on GitHub Pages. */
 const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), path = require("node:path"), http = require("node:http");
 const { chromium } = require("playwright");
-const ROOT = path.join(__dirname, ".."), BASE = "/dakshalab.github.io/";
+const ROOT = path.join(__dirname, ".."), BASE = "/";
 const PAGES = ["index", "tests", "packages", "book", "about", "faq", "contact", "policies"].map(p => p + ".html");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp" };
 
@@ -63,7 +63,7 @@ test("nothing jumps around while a page loads", async () => {
 test("a wrong address shows a working page-not-found page", async () => {
   const { ctx, page, problems } = await visit("no/such/page");
   assert.match(await page.locator("main").innerText(), /404/);
-  assert.match(await page.locator("header a").first().evaluate(a => a.href), /\/dakshalab\.github\.io\/index\.html$/);
+  assert.match(await page.locator("header a").first().evaluate(a => a.href), /\d\/index\.html$/);
   assert.deepStrictEqual(problems, []);
   await ctx.close();
 });
