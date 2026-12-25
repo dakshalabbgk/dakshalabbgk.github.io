@@ -14,7 +14,7 @@
   .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition-colors bg-teal-700 text-white hover:bg-teal-800; }
   .btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition-colors bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50; }
   .btn-added { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition-colors bg-teal-50 text-teal-800 ring-1 ring-teal-600; }
-  .btn-wa { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition-colors bg-green-600 text-white hover:bg-green-700; }
+  .btn-wa { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition-colors bg-green-700 text-white hover:bg-green-800; }
   .btn-wa-outline { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold transition-colors text-green-700 ring-1 ring-green-600/40 hover:bg-green-50; }
   .step { @apply grid h-9 w-9 shrink-0 place-items-center rounded-full bg-teal-700 font-bold text-white; }
   .trust-ic { @apply grid h-10 w-10 shrink-0 place-items-center rounded-full bg-teal-50 text-lg; }

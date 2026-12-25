@@ -170,6 +170,20 @@ function initPackages() {
 /* =====================================================================
    PAGE: BOOK APPOINTMENT
    ===================================================================== */
+const indiaNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const toMinutes = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+/* "6:30 – 8:00 AM (best for…)" → { start: 390, end: 480 }; null if the text is not two times */
+function slotMinutes(text) {
+  const m = text.match(/(\d{1,2})(?::(\d\d))?\s*(AM|PM)?\s*[–-]\s*(\d{1,2})(?::(\d\d))?\s*(AM|PM)/i);
+  if (!m) return null;
+  const min = (h, mm, ap) => (h % 12 + (/pm/i.test(ap) ? 12 : 0)) * 60 + Number(mm || 0);
+  const end = min(+m[4], m[5], m[6]);
+  let start = min(+m[1], m[2], m[3] || m[6]);
+  if (start > end && !m[3]) start -= 720; // "11 – 1 PM" starts in the morning
+  return { start, end };
+}
+
 function initBook() {
   const form = document.getElementById("booking-form"), picker = document.getElementById("f-add"),
         list = document.getElementById("selected-list"), totalEl = document.getElementById("selected-total"),
@@ -184,8 +198,25 @@ function initBook() {
     ${CATEGORIES.map(c => `<optgroup label="${esc(c)}">${TESTS.filter(t => t.category === c).map(t => `<option value="${t.id}">${esc(t.name)}${t.price > 0 ? " – " + inr(t.price) : ""}</option>`).join("")}</optgroup>`).join("")}`;
   document.getElementById("f-slot").innerHTML = `<option value="">Select a slot</option>` + SITE.timeSlots.map(s => `<option>${esc(s)}</option>`).join("");
   const dateEl = document.getElementById("f-date");
-  const today = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
-  dateEl.min = today.toISOString().slice(0, 10);
+  dateEl.min = isoDay(indiaNow());
+
+  /* slots outside that day's hours, or already over today, cannot be picked */
+  const slotEl = document.getElementById("f-slot"), slotNote = document.getElementById("slot-note");
+  const checkSlots = () => {
+    const date = dateEl.value ? new Date(dateEl.value + "T00:00") : null;
+    const day = date && SITE.hours.find(h => h.days.includes(date.getDay()));
+    const now = indiaNow(), nowMin = dateEl.value === isoDay(now) ? now.getHours() * 60 + now.getMinutes() : -1;
+    let open = 0;
+    [...slotEl.options].slice(1).forEach(o => {
+      const t = slotMinutes(o.textContent);
+      o.disabled = Boolean(date) && (!day || Boolean(t) && (t.start >= toMinutes(day.close) || t.end <= toMinutes(day.open) || t.end <= nowMin));
+      if (!o.disabled) open++;
+    });
+    if (slotEl.selectedOptions[0]?.disabled) slotEl.value = "";
+    slotNote.textContent = !date || open ? "" : day ? "No time slots are left on this day. Please choose another date." : "The lab is closed on this day. Please choose another date.";
+    slotNote.classList.toggle("hidden", !slotNote.textContent);
+  };
+  dateEl.addEventListener("change", checkSlots);
 
   const draw = () => {
     const items = chosen.map(findItem);
@@ -220,12 +251,14 @@ function initBook() {
     const d = Object.fromEntries(new FormData(form));
     const tests = (hidden.value || "") + (notSure ? (hidden.value ? " + " : "") + "Not sure / has prescription" : "");
     const msg = `New Appointment Request\nName: ${d.patient_name}\nAge/Gender: ${d.age || "-"} ${d.gender || ""}\nMobile: +91 ${d.phone}\nTests: ${tests}${totalEl.textContent ? "\nTotal: " + totalEl.textContent : ""}\nSlot: ${d.time_slot}${d.preferred_date ? "\nDate: " + d.preferred_date : ""}${d.notes ? "\nNotes: " + d.notes : ""}`;
-    window.open(waUrl(msg), "_blank");
+    const url = waUrl(msg);
+    document.getElementById("wa-again").href = url;
     done();
+    if (!window.open(url, "_blank")) location.href = url; // pop-up blocked: open WhatsApp in this tab
   });
   function showErr(m) { err.textContent = m; err.classList.remove("hidden"); }
   function done() {
-    form.reset(); chosen = []; Basket.clear(); draw();
+    form.reset(); checkSlots(); chosen = []; Basket.clear(); draw();
     const ty = document.getElementById("thank-you");
     ty.classList.remove("hidden");
     ty.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -295,8 +328,10 @@ function initPolicies() {
    ===================================================================== */
 function initAbout() {
   const p = SITE.pathologist;
-  document.getElementById("patho-name").textContent = p.name + ", " + p.qualification;
-  document.getElementById("patho-reg").textContent = p.regNo + " · " + SITE.kpmeRegNo;
+  const name = document.getElementById("patho-name");
+  name.textContent = p.name + ", " + p.qualification;
+  name.parentElement.classList.toggle("hidden", !filled(p.name));
+  document.getElementById("patho-reg").textContent = [p.regNo, SITE.kpmeRegNo].filter(filled).join(" · ");
 }
 
 /* =====================================================================

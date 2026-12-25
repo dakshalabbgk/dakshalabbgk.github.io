@@ -214,8 +214,9 @@ const CONFIG = {
       "consent": "I agree to {{name}} contacting me about this booking and using my details as described in the Privacy Policy.",
       "submit": "Request Appointment",
       "requestNote": "This is an appointment request; our team will confirm it. Not for emergencies: call {{legal.emergencyNumber}}.",
-      "thanksTitle": "Appointment request received. Thank you!",
-      "thanksText": "Our team will call you within {{callbackTime}} to confirm your appointment.",
+      "thanksTitle": "Almost done: tap Send in WhatsApp",
+      "thanksText": "Your request reaches us only after you tap Send there. Our team will then call you within {{callbackTime}} to confirm your appointment.",
+      "waAgain": "WhatsApp didn't open? Tap here",
       "beforeTitle": "Before your visit",
       "before": [
         "Keep fasting if your test needs it (water is OK)",

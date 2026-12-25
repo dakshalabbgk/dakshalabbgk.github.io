@@ -39,6 +39,8 @@ const NAV = [
 
 /* ---------- small helpers used by every page ---------- */
 const inr = n => "₹" + Number(n).toLocaleString("en-IN");
+/* details still written as blanks ("KMC Reg. No. ______") are not shown to visitors */
+const filled = v => Boolean(v) && !/_{2,}/.test(v);
 /* a price of 0 (or empty) means it is not set yet */
 const priceText = n => (n > 0 ? inr(n) : (SITE.text.tests || {}).noPrice || "Ask for price");
 /* {{setting}} → value from config.js (repeats so settings inside settings also work) */
@@ -90,7 +92,7 @@ function setFavicon() {
 function renderHeader() {
   const page = document.body.dataset.page;
   const st = openStatus();
-  const links = NAV.map(n => `<a href="${n.href}" class="${n.page === page ? "text-teal-700 font-semibold" : "text-slate-600 hover:text-teal-700"}">${esc(n.label)}</a>`).join("");
+  const links = NAV.map(n => `<a href="${n.href}" ${n.page === page ? 'aria-current="page" ' : ""}class="${n.page === page ? "text-teal-700 font-semibold" : "text-slate-600 hover:text-teal-700"}">${esc(n.label)}</a>`).join("");
   const mobileLinks = NAV.map(n => `<a href="${n.href}" class="block rounded-lg px-3 py-3 ${n.page === page ? "bg-teal-50 font-semibold text-teal-800" : "text-slate-700 hover:bg-slate-50"}">${esc(n.label)}</a>`).join("");
   const el = document.getElementById("site-header");
   if (!el) return;
@@ -152,7 +154,7 @@ function renderFooter() {
           <li>Email: <a href="mailto:${SITE.email}" class="text-white hover:underline">${esc(SITE.email)}</a></li>
         </ul>
         ${socialLinks()}
-        <p class="mt-4 text-xs text-slate-400">${esc(SITE.kpmeRegNo)}</p>
+        ${filled(SITE.kpmeRegNo) ? `<p class="mt-4 text-xs text-slate-400">${esc(SITE.kpmeRegNo)}</p>` : ""}
       </div>
     </div>
     <div class="border-t border-white/10">
@@ -178,8 +180,8 @@ function renderFooter() {
   </nav>
 
   <!-- Desktop floating WhatsApp -->
-  <a href="${waUrl(SITE.messages.book)}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"
-     class="fixed bottom-6 right-6 z-50 hidden h-14 w-14 place-items-center rounded-full bg-green-600 text-white shadow-lg hover:bg-green-700 lg:grid">${ICON.wa.replace("h-5 w-5", "h-7 w-7")}</a>`;
+  <aside aria-label="WhatsApp">  <a href="${waUrl(SITE.messages.book)}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"
+     class="fixed bottom-6 right-6 z-50 hidden h-14 w-14 place-items-center rounded-full bg-green-700 text-white shadow-lg hover:bg-green-800 lg:grid">${ICON.wa.replace("h-5 w-5", "h-7 w-7")}</a></aside>`;
 }
 
 /* ---------- social links (only those filled in config.js) ---------- */
@@ -253,7 +255,7 @@ function renderLocation() {
       <div class="space-y-5">
         <div class="card">
           <p class="chip bg-teal-50 text-teal-800">🏥 ${esc(SITE.landmark)}</p>
-          <h3 class="mt-3 text-lg font-semibold text-slate-900">${esc(SITE.name)}</h3>
+          <h2 class="mt-3 text-lg font-semibold text-slate-900">${esc(SITE.name)}</h2>
           <address class="mt-1 not-italic text-slate-700">${SITE.addressLines.map(esc).join("<br>")}</address>
           <div class="mt-4 grid grid-cols-2 gap-2">${buttons}</div>
           <div class="mt-2 grid grid-cols-2 gap-2">
@@ -262,7 +264,7 @@ function renderLocation() {
           </div>
         </div>
         <div class="card">
-          <h3 class="font-semibold text-slate-900">${esc(LT.howToReachTitle || "How to reach us")}</h3>
+          <h2 class="font-semibold text-slate-900">${esc(LT.howToReachTitle || "How to reach us")}</h2>
           <ol class="mt-3 space-y-3">${SITE.howToReach.map((t, i) => `<li class="flex gap-3 text-sm text-slate-700"><span class="step !h-7 !w-7 text-xs">${i + 1}</span><span class="pt-1">${esc(t)}</span></li>`).join("")}</ol>
           <a href="${SITE.hospital.mapsLink}" target="_blank" rel="noopener" class="mt-4 inline-block text-sm font-semibold text-teal-700 hover:underline">${esc(tpl(LT.hospitalLink || "View {{hospital.name}} on Google Maps →"))}</a>
         </div>

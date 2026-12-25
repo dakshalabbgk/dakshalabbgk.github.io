@@ -13,12 +13,18 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="logo-drop.svg">
 <meta property="og:image" content="https://dakshalabbgk.github.io/og-image.png">
+<link rel="canonical" href="https://dakshalabbgk.github.io/packages.html">
+<meta property="og:url" content="https://dakshalabbgk.github.io/packages.html">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-white font-sans text-slate-800 antialiased" data-page="packages">
 <noscript><p class="bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">Please turn on JavaScript to see this page.</p></noscript>
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-teal-800 focus:ring-2 focus:ring-teal-600">Skip to content</a>
 <div id="site-header"></div>
-<main>
+<main id="main" tabindex="-1" class="outline-none">
 <section class="page-hero">
   <div class="mx-auto max-w-6xl px-4">
     <h1 class="h1">{{text.packages.title}}</h1>
@@ -27,6 +33,7 @@
 </section>
 <section class="py-12">
   <div class="mx-auto max-w-6xl px-4">
+    <h2 class="sr-only">Package list</h2>
     <div id="package-grid" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3"></div>
     <div class="mt-10 rounded-2xl bg-slate-50 p-6 ring-1 ring-slate-200">
       <h2 class="text-lg font-semibold text-slate-900">{{text.packages.guideTitle}}</h2>

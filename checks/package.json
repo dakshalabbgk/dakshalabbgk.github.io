@@ -2,5 +2,6 @@
   "name": "dakshalab-site-checks",
   "private": true,
   "scripts": { "test": "node --test" },
-  "devDependencies": { "playwright": "1.63.0" }
+  "devDependencies": { "axe-core": "4.14.1",
+    "playwright": "1.63.0" }
 }

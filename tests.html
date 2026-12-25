@@ -13,12 +13,18 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="logo-drop.svg">
 <meta property="og:image" content="https://dakshalabbgk.github.io/og-image.png">
+<link rel="canonical" href="https://dakshalabbgk.github.io/tests.html">
+<meta property="og:url" content="https://dakshalabbgk.github.io/tests.html">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-white font-sans text-slate-800 antialiased" data-page="tests">
 <noscript><p class="bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">Please turn on JavaScript to see this page.</p></noscript>
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-teal-800 focus:ring-2 focus:ring-teal-600">Skip to content</a>
 <div id="site-header"></div>
-<main>
+<main id="main" tabindex="-1" class="outline-none">
 <section class="page-hero print:hidden">
   <div class="mx-auto max-w-6xl px-4">
     <h1 class="h1">{{text.tests.title}}</h1>
@@ -39,7 +45,8 @@
       </div>
     </div>
     <div id="cat-chips" class="mt-4 flex gap-2 overflow-x-auto pb-2"></div>
-    <p id="result-count" class="mt-2 text-sm text-slate-500"></p>
+    <h2 class="sr-only">Test list</h2>
+    <p id="result-count" class="mt-2 text-sm text-slate-500" role="status"></p>
     <div id="test-grid" class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
     <div id="no-results" class="hidden rounded-xl bg-slate-50 p-8 text-center">
       <p class="font-semibold text-slate-800">{{text.tests.notFoundTitle}}</p>

@@ -39,6 +39,7 @@ The admin page cannot publish by itself; only someone signed in to GitHub can up
 | photo-*.webp / .jpg, logo.png | Photos/logo uploaded via the admin page | Upload with the admin zip |
 | sw.js | Keeps a saved copy of the site on visitors' phones for slow or lost connections. Prices and settings are always fetched fresh first | Adding a page (add it to `FILES`) |
 | checks/, .github/workflows/site-checks.yml | Automatic checks, run after every update | Adding a feature |
+| manifest.webmanifest, icon-*.png | Name and icon when the site is added to a phone's home screen | Logo changes |
 | robots.txt, sitemap.xml | Help Google find the pages | Website address changes |
 
 ### Using settings inside page text
@@ -67,7 +68,7 @@ To run the checks on a computer: `cd checks && npm ci && npx playwright install 
 
 ## Website address
 
-The address is written in config.js (`siteUrl`), sitemap.xml, robots.txt, the `og:image` line of each page
+The address is written in config.js (`siteUrl`), sitemap.xml, robots.txt, the `canonical`, `og:url` and `og:image` lines of each page
 and the `<base>` line of 404.html. If the repository is renamed or a domain is added, change all of them;
 the automatic checks fail if config.js, the sitemap, the Home page and 404.html do not match.
 
