@@ -13,12 +13,18 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="logo-drop.svg">
 <meta property="og:image" content="https://dakshalabbgk.github.io/og-image.png">
+<link rel="canonical" href="https://dakshalabbgk.github.io/book.html">
+<meta property="og:url" content="https://dakshalabbgk.github.io/book.html">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-white font-sans text-slate-800 antialiased" data-page="book">
 <noscript><p class="bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">Please turn on JavaScript to see this page.</p></noscript>
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-teal-800 focus:ring-2 focus:ring-teal-600">Skip to content</a>
 <div id="site-header"></div>
-<main>
+<main id="main" tabindex="-1" class="outline-none">
 <section class="page-hero">
   <div class="mx-auto max-w-6xl px-4">
     <h1 class="h1">{{text.book.title}}</h1>
@@ -59,6 +65,7 @@
           <div><label for="f-date" class="label">Preferred Date *</label><input id="f-date" name="preferred_date" type="date" required class="field"></div>
           <div><label for="f-slot" class="label">Preferred Time Slot *</label><select id="f-slot" name="time_slot" required class="field"></select></div>
         </div>
+        <p id="slot-note" class="hidden rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="status"></p>
         <div><label for="f-notes" class="label">Notes (optional)</label><input id="f-notes" name="notes" type="text" placeholder="e.g. elderly patient, call before coming" class="field"></div>
       </fieldset>
 
@@ -69,6 +76,7 @@
       <div id="thank-you" class="hidden rounded-2xl bg-emerald-50 p-6 text-center ring-1 ring-emerald-200" role="status">
         <p class="text-2xl">✅</p><h2 class="mt-2 text-xl font-bold text-emerald-900">{{text.book.thanksTitle}}</h2>
         <p class="mt-1 text-emerald-800">{{text.book.thanksText}}</p>
+        <a id="wa-again" href="#" target="_blank" rel="noopener" class="btn-wa mt-4">{{text.book.waAgain}}</a>
       </div>
     </form>
 

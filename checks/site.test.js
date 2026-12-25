@@ -1,6 +1,7 @@
 /* Opens the site in a real browser, at the same path as on GitHub Pages. */
 const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), path = require("node:path"), http = require("node:http");
 const { chromium } = require("playwright");
+const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const ROOT = path.join(__dirname, ".."), BASE = "/";
 const PAGES = ["index", "tests", "packages", "book", "about", "faq", "contact", "policies"].map(p => p + ".html");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp" };
@@ -41,6 +42,9 @@ for (const file of PAGES) test(`${file} loads cleanly on a phone and on a comput
     await page.setViewportSize({ width, height: 740 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `sideways scrolling at ${width}px`);
   }
+  await page.evaluate(AXE);
+  const bad = await page.evaluate(() => axe.run({ iframes: false }).then(r => r.violations.map(v => `${v.id}: ${v.nodes[0].html}`)));
+  assert.deepStrictEqual(bad, [], "accessibility problems");
   const links = await page.$$eval("a[href]", (as, o) => as.map(a => a.href).filter(h => h.startsWith(o)), origin);
   for (const l of new Set(links.map(l => l.split(/[?#]/)[0]))) assert.strictEqual((await page.request.get(l)).status(), 200, l);
   assert.deepStrictEqual(problems, []);
@@ -107,13 +111,14 @@ test("booking: checks the form, then opens WhatsApp once with the details", asyn
   await page.locator("[data-book]").click();
   await page.waitForURL(/book\.html/);
   assert.strictEqual(await page.locator("[data-remove]").count(), 1);
-  await page.evaluate(() => { window.opened = []; window.open = u => { window.opened.push(u); }; });
+  await page.evaluate(() => { window.opened = []; window.open = u => { window.opened.push(u); return {}; }; });
   const send = page.locator("#booking-form button[type=submit]");
   await send.click();
   await page.locator("#form-error").waitFor({ state: "visible" });
   await page.fill("#f-name", "Test Patient");
   await page.fill("#f-phone", "9876543210");
   await page.fill("#f-date", "2099-01-01");
+  await page.dispatchEvent("#f-date", "change");
   await page.selectOption("#f-slot", { index: 1 });
   await page.check("[name=consent]");
   await send.dblclick();
@@ -122,6 +127,23 @@ test("booking: checks the form, then opens WhatsApp once with the details", asyn
   assert.strictEqual(opened.length, 1, "a double tap must send one request");
   assert.match(opened[0], /^https:\/\/wa\.me\/91\d{10}\?text=/);
   assert.match(decodeURIComponent(opened[0]), /Test Patient[\s\S]*9876543210/);
+  await ctx.close();
+});
+
+test("booking: only offers slots inside that day's hours", async () => {
+  const { ctx, page } = await visit("book.html");
+  const slots = () => page.$$eval("#f-slot option:not([value=''])", os => os.map(o => !o.disabled));
+  const both = await page.evaluate(() => {
+    SITE.hours = [{ label: "Sun", days: [0], open: "07:00", close: "13:00" }, { label: "Mon", days: [1], open: "06:30", close: "20:30" }];
+    return ["6:30 – 8:00 AM (x)", "10:00 AM – 12:00 PM", "12:00 – 2:00 PM", "11 – 1 PM", "Evening"].map(slotMinutes);
+  });
+  assert.deepStrictEqual(both, [{ start: 390, end: 480 }, { start: 600, end: 720 }, { start: 720, end: 840 }, { start: 660, end: 780 }, null]);
+  const pick = async d => { await page.fill("#f-date", d); await page.dispatchEvent("#f-date", "change"); return slots(); };
+  assert.ok((await pick("2099-01-05")).every(Boolean), "Monday: all slots");
+  const sunday = await pick("2099-01-04");
+  assert.ok(sunday[0] && !sunday.at(-1), "Sunday: no evening slot");
+  assert.ok((await pick("2099-01-06")).every(x => !x), "Tuesday is closed in this example");
+  assert.match(await page.locator("#slot-note").innerText(), /closed/);
   await ctx.close();
 });
 
@@ -141,7 +163,7 @@ test("the admin page opens every tab and downloads an update", async () => {
 test("saved copy: works offline, but the admin page never uses it", async () => {
   const { ctx, page } = await visit("index.html", { serviceWorkers: "allow" });
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.waitForFunction(async () => navigator.serviceWorker.controller && (await (await caches.open("daksha-v1")).keys()).length >= 16);
+  await page.waitForFunction(async () => navigator.serviceWorker.controller && (await (await caches.open("daksha-v2")).keys()).length >= 18);
   await ctx.setOffline(true);
   await page.goto(origin + BASE + "tests.html?q=sugar");
   assert.ok(await page.locator("#test-grid article").count() > 0);

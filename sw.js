@@ -5,9 +5,9 @@
    Images show from the saved copy at once and refresh in the background.
    The admin page never uses the saved copy: it must edit the live settings.
    ===================================================================== */
-const CACHE = "daksha-v1", TIMEOUT_MS = 5000, ADMIN = "dakshalab-bagalkot-admin.html";
+const CACHE = "daksha-v2", TIMEOUT_MS = 5000, ADMIN = "dakshalab-bagalkot-admin.html";
 const FILES = ["./", "index.html", "tests.html", "packages.html", "book.html", "about.html", "faq.html", "contact.html", "policies.html",
-  "styles.css", "config.js", "data.js", "layout.js", "app.js", "logo-drop.svg", "banner-bagalkot.svg"];
+  "styles.css", "config.js", "data.js", "layout.js", "app.js", "manifest.webmanifest", "icon-192.png", "logo-drop.svg", "banner-bagalkot.svg"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();

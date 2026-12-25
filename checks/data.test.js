@@ -38,6 +38,10 @@ test("sitemap, preview image and page-not-found page use the website address in 
   assert.ok(read("index.html").includes(`${site}og-image.png`));
   assert.ok(read("404.html").includes(`<base href="${new URL(site).pathname}">`));
 });
+test("home-screen icons exist", () => {
+  const m = JSON.parse(read("manifest.webmanifest"));
+  for (const i of m.icons) assert.ok(fs.existsSync(path.join(ROOT, i.src)), i.src);
+});
 test("no secret keys in the public files", () => {
   for (const f of fs.readdirSync(ROOT).filter(f => /\.(js|html|css|md)$/.test(f)))
     assert.doesNotMatch(read(f), /AIza[\w-]{30,}|gh[pousr]_\w{30,}|github_pat_\w+|sk-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY/, f);
